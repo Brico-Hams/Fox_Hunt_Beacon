@@ -52,6 +52,28 @@ Use this checklist before hiding a beacon for an amateur radio fox hunt.
 - Label the beacon with owner contact details.
 - Record the hidden location so the beacon can be recovered.
 
+## Bearing Reports For A Search Exercise
+
+- Give the hunters and base station an event channel and reporting format before deployment.
+- From each observation point, record the team ID, fix time in UTC, observer latitude and longitude, and bearing in degrees true. Mark which fox was heard and repeat the observation if the signal is intermittent or the bearing is uncertain.
+- At base, plot rays from at least three separated observation points. Check that their intersections cluster before directing a search team. Repeat a bearing from a new point if the lines are nearly parallel or disagree.
+- Log these observations separately from NFC checkpoint events. The competition network's elapsed time is relative to the master boot. Use the observer's GNSS or other verified UTC time for the bearing record.
+
+This procedure adapts the reporting and triangulation workflow in the [SARCNET ARDF Telemetry Unit](https://www.sarcnet.org/ardf-telemetry-unit.html).
+
+### Decode Bearing Reports At Base
+
+1. In FLDIGI, select BPSK31 and save the decoded RX text as UTF-8. Keep reports for each fox in a separate file because the SARCNET frame has no fox ID.
+2. From the repository root, convert the log with Python 3:
+
+   ```sh
+   python3 tools/ardf_telemetry.py rx.txt > bearings.geojson
+   ```
+
+3. Open `bearings.geojson` in QGIS. It contains the observer positions and true bearing rays. A target estimate is included when the rays from at least three distinct positions support a forward intersection.
+
+The converter checks CRC-16 and preserves UTC fix time, altitude and elevation. It estimates the horizontal position over local distances. The drawn rays are 2 km long by default. Set `--ray-meters` to change their display length.
+
 ## Recovery
 
 - Power off the beacon before disconnecting radio cables.
